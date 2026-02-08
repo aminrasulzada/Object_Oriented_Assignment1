@@ -55,8 +55,41 @@ public class Generator {
      * Returns [n, mean, sample stddev, min, max] in this exact order.
      */
     public ArrayList<Double> statistics(ArrayList<Double> randomValues) {
-        
-        return new ArrayList<>();
+        int n = randomValues.size();
+
+        double sum = 0.0;
+        double min = Double.POSITIVE_INFINITY;
+        double max = Double.NEGATIVE_INFINITY;
+
+        for (double v : randomValues) {
+            sum += v;
+            if (v < min) min = v;
+            if (v > max) max = v;
+        }
+
+        double mean = (n == 0) ? 0.0 : (sum / n);
+
+        double varianceSum = 0.0;
+        for (double v : randomValues) {
+            double diff = v - mean;
+            varianceSum += diff * diff;
+        }
+
+        double stddev;
+        if (n <= 1) {
+            stddev = 0.0;
+        } else {
+            stddev = Math.sqrt(varianceSum / (n - 1));
+        }
+
+        ArrayList<Double> results = new ArrayList<>(5);
+        results.add((double) n);
+        results.add(mean);
+        results.add(stddev);
+        results.add(min);
+        results.add(max);
+
+        return results;
     }
 
     /*
