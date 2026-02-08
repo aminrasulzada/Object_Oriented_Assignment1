@@ -6,6 +6,8 @@ Date: 2026-02-08
 */
 
 import java.util.ArrayList;
+import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class Generator { 
 
@@ -15,12 +17,37 @@ public class Generator {
     private static final int RNG_MATH_RANDOM = 2;
     private static final int RNG_THREAD_LOCAL_RANDOM = 3;
 
+
+    private final Random random;
+    //Constructor
+    public Generator() {
+        this.random = new Random(); 
+    } 
     /*
      * populate(int n, int randNumGen)
      * Creates n random values in [0,1) using the selected generator.
      */
     public ArrayList<Double> populate(int n, int randNumGen) {
-        return new ArrayList<>();
+        ArrayList<Double> values = new ArrayList<>(n);
+
+        for (int i = 0; i < n; i++) {
+            double x;
+
+            if (randNumGen == RNG_JAVA_UTIL_RANDOM) {
+                x = random.nextDouble();
+            } else if (randNumGen == RNG_MATH_RANDOM) {
+                x = Math.random();
+            } else if (randNumGen == RNG_THREAD_LOCAL_RANDOM) {
+                x = ThreadLocalRandom.current().nextDouble(0.0, 1.0);
+            } else {
+                // If someone passes a wrong option, I just fallback to ThreadLocalRandom.
+                x = ThreadLocalRandom.current().nextDouble(0.0, 1.0);
+            }
+
+            values.add(x);
+        }
+
+        return values;
     }
 
     /*
