@@ -6,6 +6,7 @@ Date: 2026-02-08
 */
 
 import java.util.ArrayList;
+import java.util.Locale;
 import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -97,7 +98,20 @@ public class Generator {
      * Prints the stats in a table format.
      */
     public void display(ArrayList<Double> results, boolean headerOn) {
-       
+       if (headerOn) {
+            System.out.printf("%-8s %-12s %-12s %-12s %-12s%n", "n", "mean", "stddev", "min", "max");
+            System.out.println("-----------------------------------------------------------------");
+        }
+
+        int n = results.get(0).intValue();
+        double mean = results.get(1);
+        double stddev = results.get(2);
+        double min = results.get(3);
+        double max = results.get(4);
+
+        // Locale.US keeps decimal formatting consistent (dot instead of comma)
+        System.out.printf(Locale.US, "%-8d %-12.6f %-12.6f %-12.6f %-12.6f%n",
+                n, mean, stddev, min, max);
     }
 
     /*
@@ -105,7 +119,32 @@ public class Generator {
      * Runs all combinations (3 n values × 3 RNGs = 9 results).
      */
     public void execute() {
-        // I will add implemention on looping and calling populate/statistics/display
+        int[] nValues = {10, 1000, 100000};
+
+        System.out.println("Random Number Generator Analysis (values in [0, 1))");
+        System.out.println();
+
+        for (int n : nValues) {
+            System.out.println("=== Sample size n = " + n + " ===");
+
+            for (int rng = 1; rng <= 3; rng++) {
+                System.out.println("Generator: " + getRngName(rng));
+
+                ArrayList<Double> values = populate(n, rng);
+                ArrayList<Double> stats = statistics(values);
+
+                display(stats, true);
+                System.out.println();
+            }
+
+            System.out.println();
+        }
+    }
+    private String getRngName(int rng) {
+        if (rng == RNG_JAVA_UTIL_RANDOM) return "java.util.Random";
+        if (rng == RNG_MATH_RANDOM) return "Math.random()";
+        if (rng == RNG_THREAD_LOCAL_RANDOM) return "java.util.concurrent.ThreadLocalRandom";
+        return "Unknown";
     }
 
     public static void main(String[] args) {
